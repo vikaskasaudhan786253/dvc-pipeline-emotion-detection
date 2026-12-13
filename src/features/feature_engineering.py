@@ -3,7 +3,7 @@ import pandas as pd
 import os
 import yaml
 
-from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.feature_extraction.text import CountVectorizer
 import logging
 
 
@@ -207,7 +207,7 @@ def separating_train_and_test(
 # Initialize CountVectorizer
 # ==========================================
 
-def apply_vectorizer(max_features: int) -> TfidfVectorizer:
+def apply_vectorizer(max_features: int) -> CountVectorizer:
 
     try:
         if (
@@ -217,7 +217,7 @@ def apply_vectorizer(max_features: int) -> TfidfVectorizer:
         ):
             raise ValueError("max_features must be a positive integer.")
 
-        vectorizer = TfidfVectorizer(
+        vectorizer = CountVectorizer(
             max_features=max_features
         )
 
@@ -240,7 +240,7 @@ def apply_vectorizer(max_features: int) -> TfidfVectorizer:
 # ==========================================
 
 def transforming_data(
-    vectorizer: TfidfVectorizer,
+    vectorizer: CountVectorizer,
     x_train: np.ndarray,
     x_test: np.ndarray,
     y_train: np.ndarray,
@@ -249,24 +249,24 @@ def transforming_data(
 
     try:
         # Fit and transform training data
-        x_train_tfidf = vectorizer.fit_transform(x_train)
+        x_train_countvec = vectorizer.fit_transform(x_train)
 
         logger.info("Training data vectorization completed.")
 
         # Transform testing data using the same vocabulary
-        x_test_tfidf = vectorizer.transform(x_test)
+        x_test_countvec = vectorizer.transform(x_test)
 
         logger.info("Testing data vectorization completed.")
 
         # Convert sparse matrices into DataFrames
-        train_df = pd.DataFrame(x_train_tfidf.toarray())
+        train_df = pd.DataFrame(x_train_countvec.toarray())
         train_df['label'] = y_train
 
-        test_df = pd.DataFrame(x_test_tfidf.toarray())
+        test_df = pd.DataFrame(x_test_countvec.toarray())
         test_df['label'] = y_test
 
-        logger.debug(f"Training feature shape: {x_train_tfidf.shape}")
-        logger.debug(f"Testing feature shape: {x_test_tfidf.shape}")
+        logger.debug(f"Training feature shape: {x_train_countvec.shape}")
+        logger.debug(f"Testing feature shape: {x_test_countvec.shape}")
 
         logger.debug(f"Training DataFrame shape: {train_df.shape}")
         logger.debug(f"Testing DataFrame shape: {test_df.shape}")
@@ -301,8 +301,8 @@ def save_data(
     try:
         os.makedirs(data_path, exist_ok=True)
 
-        train_path = os.path.join(data_path, "train_tfidf.csv")
-        test_path = os.path.join(data_path, "test_tfidf.csv")
+        train_path = os.path.join(data_path, "train_countvec.csv")
+        test_path = os.path.join(data_path, "test_countvec.csv")
 
         train_df.to_csv(train_path, index=False)
         test_df.to_csv(test_path, index=False)

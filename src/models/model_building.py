@@ -262,7 +262,7 @@ def main() -> None:
         n_estimators, learning_rate = load_params('params.yaml')
 
         # Read training data
-        train_data = read_data('./data/processed/train_tfidf.csv')
+        train_data = read_data('./data/processed/train_countvec.csv')
 
         # Separate features and target
         x_train, y_train = spliting_into_train_test(train_data)

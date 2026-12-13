@@ -396,7 +396,7 @@ def main() -> None:
 
         # Read testing dataset
         test_data = read_test_data(
-            './data/processed/test_tfidf.csv'
+            './data/processed/test_countvec.csv'
         )
 
         # Separate features and target
